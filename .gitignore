@@ -47,3 +47,13 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Secrets
+#
+# A connection string or an API key belongs in the shell or the host's
+# environment panel, never in the repository — this one is public. The example
+# stays tracked: it is the list of names with placeholders where the values go,
+# and it is how somebody learns what to set.
+.env
+.env.*
+!.env.example
