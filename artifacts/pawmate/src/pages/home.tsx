@@ -173,7 +173,7 @@ export default function Home() {
                     className="bg-card border border-card-border rounded-2xl overflow-hidden shadow-xs"
                   >
                     <div className="aspect-[4/5] overflow-hidden bg-sand">
-                      <img src={m.src} alt={altText(m.alt)} className="w-full h-full object-cover" loading="lazy" />
+                      <img src={m.src} srcSet={m.srcSet} sizes={m.sizes} alt={altText(m.alt)} className="w-full h-full object-cover" loading="lazy" />
                     </div>
                     <div className="p-3.5">
                       <h3 className="font-semibold text-sm text-forest">{t(m.name)}, {m.age}</h3>
