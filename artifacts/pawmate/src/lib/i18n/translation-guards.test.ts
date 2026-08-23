@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import path from "node:path";
+import path, { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { en } from "./dictionary";
 import { ru } from "./ru";
@@ -135,17 +135,31 @@ describe("placeholders", () => {
 describe("landing photographs", () => {
   // Vite's dev server answers a missing image with index.html, so a broken path
   // looks like a 200 locally and only 404s once it is in front of members.
-  it("all point at files that are actually committed", () => {
-    const source = readFileSync(path.join(SRC, "src/lib/landing-images.ts"), "utf8");
-    const referenced = [...source.matchAll(/\$\{DIR\}\/([A-Za-z0-9_.-]+)/g)].map((m) => m[1]!);
+  //
+  // This reads the exported values rather than the source text. The first
+  // version parsed `${DIR}/...` out of the file and broke the moment a filename
+  // was built from a variable — it reported the literal "member-" as missing.
+  // What matters is the paths the app actually asks for.
+  it("all point at files that are actually committed", async () => {
+    const { heroImage, members, voices } = await import("@/lib/landing-images");
 
-    expect(referenced.length).toBeGreaterThan(0);
+    const paths = new Set<string>();
+    for (const image of [heroImage, ...members, ...voices]) {
+      paths.add(image.src);
+      // A srcSet entry is "<path> <width>w"; the path is the first token.
+      for (const entry of image.srcSet?.split(",") ?? []) {
+        const path = entry.trim().split(/\s+/)[0];
+        if (path) paths.add(path);
+      }
+    }
 
-    const missing = [...new Set(referenced)].filter(
-      (file) => !existsSync(path.join(SRC, "public/landing", file)),
+    expect(paths.size).toBeGreaterThan(0);
+
+    const missing = [...paths].filter(
+      (path) => !existsSync(join(SRC, "public", path.replace(/^\//, ""))),
     );
 
-    expect(missing, `referenced but not in public/landing:\n  ${missing.join("\n  ")}`).toEqual([]);
+    expect(missing, `referenced but not in public/:\n  ${missing.join("\n  ")}`).toEqual([]);
   });
 });
 

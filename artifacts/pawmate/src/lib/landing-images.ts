@@ -11,8 +11,14 @@
  *  Change a path below and the page follows. The files in place now:
  *
  *    hero-1200/2000/3200.jpg      cut from an 8K original with `sips -Z`
- *    member-1..4.png              the four illustrative members, 896×1280
- *    voice-1..3.png               200×200 is enough
+ *    member-1..4-400/800.jpg      the four illustrative members
+ *    voice-1..3.jpg               112px — they are drawn at 28
+ *
+ *  Sized to what the page actually draws, measured rather than guessed. The
+ *  originals were 896×1280 and 1024×1024 PNGs weighing 1.3–1.6 MB each: the
+ *  testimonial avatars alone shipped 4 MB to fill three 28px circles. The
+ *  `.png` masters are gone; regenerate from a new original with
+ *  `sips -Z <width> -s format jpeg -s formatOptions 82`.
  *
  *  These paths once named files that were never committed — profile_1..4.jpg,
  *  PawMate_community_summer.jpg and match.png — so six pictures on the landing
@@ -63,6 +69,20 @@ export const heroImage: LandingImage = {
   alt: "landing.heroAlt",
 };
 
+/**
+ * Two widths per member. The grid is two columns on a phone and four from `lg`,
+ * so a card is roughly half the viewport until 1024px and a quarter after —
+ * which is what `sizes` says, and what lets the browser fetch 400w instead of
+ * 800w on an ordinary laptop.
+ */
+function member(n: number): Pick<LandingImage, "src" | "srcSet" | "sizes"> {
+  return {
+    src: `${DIR}/member-${n}-400.jpg`,
+    srcSet: `${DIR}/member-${n}-400.jpg 400w, ${DIR}/member-${n}-800.jpg 800w`,
+    sizes: "(min-width: 1024px) 25vw, 50vw",
+  };
+}
+
 export interface LandingMember extends LandingImage {
   name: TranslationKey;
   age: number;
@@ -79,10 +99,10 @@ export interface LandingMember extends LandingImage {
  * a dachshund.
  */
 export const members: LandingMember[] = [
-  { name: "landing.nameOlivia", age: 48, role: "landing.roleTeacher", distanceKm: 2, src: `${DIR}/member-1.png`, alt: "landing.oliviaAlt" },
-  { name: "landing.nameDavid", age: 52, role: "landing.roleArchitect", distanceKm: 5, src: `${DIR}/member-2.png`, alt: "landing.davidAlt" },
-  { name: "landing.nameSophie", age: 50, role: "landing.roleMarketing", distanceKm: 3, src: `${DIR}/member-3.png`, alt: "landing.sophieAlt" },
-  { name: "landing.nameJames", age: 54, role: "landing.roleEntrepreneur", distanceKm: 4, src: `${DIR}/member-4.png`, alt: "landing.jamesAlt" },
+  { name: "landing.nameOlivia", age: 48, role: "landing.roleTeacher", distanceKm: 2, ...member(1), alt: "landing.oliviaAlt" },
+  { name: "landing.nameDavid", age: 52, role: "landing.roleArchitect", distanceKm: 5, ...member(2), alt: "landing.davidAlt" },
+  { name: "landing.nameSophie", age: 50, role: "landing.roleMarketing", distanceKm: 3, ...member(3), alt: "landing.sophieAlt" },
+  { name: "landing.nameJames", age: 54, role: "landing.roleEntrepreneur", distanceKm: 4, ...member(4), alt: "landing.jamesAlt" },
 ];
 
 export interface LandingVoice extends LandingImage {
@@ -102,19 +122,19 @@ export const voices: LandingVoice[] = [
   {
     quote: "landing.voice1",
     who: "landing.voice1Who",
-    src: `${DIR}/voice-1.png`,
+    src: `${DIR}/voice-1.jpg`,
     alt: "",
   },
   {
     quote: "landing.voice2",
     who: "landing.voice2Who",
-    src: `${DIR}/voice-2.png`,
+    src: `${DIR}/voice-2.jpg`,
     alt: "",
   },
   {
     quote: "landing.voice3",
     who: "landing.voice3Who",
-    src: `${DIR}/voice-3.png`,
+    src: `${DIR}/voice-3.jpg`,
     alt: "",
   },
 ];
