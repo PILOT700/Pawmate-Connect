@@ -23,15 +23,16 @@ export const en = {
     logIn: "Log in",
     signUp: "Sign up",
     discover: "Discover",
-    liked: "Liked",
+    liked: "Matches",
     community: "Community",
     createEvent: "+ Event",
     createStory: "+ Story",
-    messages: "Messages",
-    myProfile: "My Profile",
+    messages: "Chats",
+    myProfile: "Profile",
     settings: "Settings",
     logOut: "Log out",
     language: "Language",
+    tabBar: "Main navigation",
   },
 
   home: {
@@ -363,6 +364,20 @@ export const en = {
     backToDiscover: "Back to Discover",
 
     moments: "Moments",
+    pairTitle: "{{owner}} and {{pet}}",
+    completion: "Profile {{percent}}% filled in",
+    allDone: "Nothing left to add — your profile is complete.",
+    stepPhoto: "Add a photograph. A profile without one is scrolled past.",
+    stepPet: "Add your pet. It is half of who you are here.",
+    stepPetPhoto: "Add a picture of your pet — it is what people look at first.",
+    stepBio: "Write a few lines about yourself.",
+    stepCity: "Name your city, so nearby people can find you.",
+    stepAge: "Add your age.",
+    stepTags: "Pick a few lifestyle tags — they are what conversations start from.",
+    stepLookingFor: "Say what you are looking for.",
+    statLikes: "Likes sent",
+    statMutual: "Mutual",
+    statStories: "Moments",
     edit: "Edit profile",
     like: "Like",
     likedState: "Liked",
@@ -627,6 +642,18 @@ export const en = {
     nameJames: "James",
   },
 
+  duet: {
+    pair: "{{owner}} and {{pet}}",
+    noPet: "{{owner}}, no pet added yet",
+  },
+
+  chat: {
+    openerTitle: "WHERE TO START",
+    openerLifestyle: "You both put down “{{trait}}”. Ask how that actually goes.",
+    openerSpecies: "You each have a {{species}} at home. Ask how theirs takes to visitors.",
+    openerPet: "{{pet}} is a good place to start — ask where the name came from.",
+  },
+
   species: {
     dog: "Dog",
     cat: "Cat",
@@ -717,6 +744,9 @@ export const en = {
     subtitle: "Everyone you've liked, and who liked you back.",
     tabAll: "All",
     tabMutual: "Matched",
+    sectionWaiting: "Awaiting a reply",
+    sectionTalking: "You can talk",
+    petLine: "{{city}} · {{pet}}",
     noneYet: "No liked profiles yet",
     noneMutual: "No mutual matches yet",
     goDiscover: "Head to Discover to start connecting with people who share your love of animals.",
@@ -786,6 +816,7 @@ export const en = {
     worth: "Worth exploring",
     different: "Different worlds",
     basis: "Score based on pet type, lifestyle, and what you're both looking for",
+    line: "Match {{score}} · {{label}}",
   },
 
   notifications: {

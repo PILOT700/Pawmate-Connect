@@ -17,16 +17,17 @@ export const ru: Dictionary = {
     aboutUs: "О нас",
     logIn: "Войти",
     signUp: "Регистрация",
-    discover: "Лента",
-    liked: "Понравились",
+    discover: "Знакомства",
+    liked: "Пары",
     community: "Сообщество",
     createEvent: "+ Событие",
     createStory: "+ История",
-    messages: "Сообщения",
-    myProfile: "Мой профиль",
+    messages: "Чаты",
+    myProfile: "Профиль",
     settings: "Настройки",
     logOut: "Выйти",
     language: "Язык",
+    tabBar: "Основная навигация",
   },
 
   home: {
@@ -359,6 +360,20 @@ export const ru: Dictionary = {
     backToDiscover: "Вернуться в ленту",
 
     moments: "Моменты",
+    pairTitle: "{{owner}} и {{pet}}",
+    completion: "Анкета заполнена на {{percent}}%",
+    allDone: "Добавить больше нечего — анкета заполнена.",
+    stepPhoto: "Добавьте фотографию. Анкету без неё пролистывают.",
+    stepPet: "Добавьте питомца. Здесь это половина вас.",
+    stepPetPhoto: "Добавьте фото питомца — на него смотрят в первую очередь.",
+    stepBio: "Напишите несколько строк о себе.",
+    stepCity: "Укажите город, чтобы вас нашли те, кто рядом.",
+    stepAge: "Укажите возраст.",
+    stepTags: "Отметьте несколько тегов — с них начинаются разговоры.",
+    stepLookingFor: "Скажите, что вы ищете.",
+    statLikes: "Лайков",
+    statMutual: "Взаимных",
+    statStories: "Моментов",
     edit: "Редактировать",
     like: "Лайк",
     likedState: "Лайк поставлен",
@@ -627,6 +642,18 @@ export const ru: Dictionary = {
     nameJames: "Джеймс",
   },
 
+  duet: {
+    pair: "{{owner}} и {{pet}}",
+    noPet: "{{owner}}, питомец пока не добавлен",
+  },
+
+  chat: {
+    openerTitle: "С ЧЕГО НАЧАТЬ",
+    openerLifestyle: "Вы оба отметили «{{trait}}». Спросите, как это на самом деле выходит.",
+    openerSpecies: "У вас обоих дома {{species}}. Спросите, как питомец относится к гостям.",
+    openerPet: "{{pet}} — хороший повод начать. Спросите, откуда такая кличка.",
+  },
+
   species: {
     dog: "Собака",
     cat: "Кошка",
@@ -717,6 +744,9 @@ export const ru: Dictionary = {
     subtitle: "Все, кому вы поставили лайк, и кто ответил взаимностью.",
     tabAll: "Все",
     tabMutual: "Взаимные",
+    sectionWaiting: "Ждут ответа",
+    sectionTalking: "Переписка",
+    petLine: "{{city}} · {{pet}}",
     noneYet: "Пока никого не отметили",
     noneMutual: "Взаимных пока нет",
     goDiscover: "Загляните в ленту — там люди, которые тоже любят животных.",
@@ -790,6 +820,7 @@ export const ru: Dictionary = {
     worth: "Стоит присмотреться",
     different: "Разные миры",
     basis: "Считается по виду питомца, образу жизни и тому, что вы оба ищете",
+    line: "Совпадение {{score}} · {{label}}",
   },
 
   notifications: {

@@ -8,6 +8,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { format, isToday, isYesterday, differenceInCalendarDays } from "date-fns";
 import {
   useListMatches,
+  useGetMyProfile,
+  useListMyPets,
   useListMessages,
   getListMessagesQueryKey,
   getListMatchesQueryKey,
@@ -26,6 +28,10 @@ import { apiErrorMessage } from "@/lib/api-error";
 import { useT, useFormatters, useDateFnsLocale, type TranslationKey } from "@/lib/i18n";
 import type { Locale as DateFnsLocale } from "date-fns";
 import { PLAYDATE_PLACES, playdatePlaceKey } from "@/lib/playdate-places";
+import { Duet } from "@/components/duet";
+import { CompatLine } from "@/components/compatibility";
+import { calcCompatScore } from "@/components/compatibility-score";
+import { chatOpener } from "@/lib/chat-opener";
 
 /** Icon and colour per place — the drawing, kept beside the screen that draws. */
 const PLACE_STYLE: Record<string, { icon: typeof TreePine; color: string }> = {
@@ -72,6 +78,7 @@ interface ConversationView {
   id: string;
   name: string;
   pet?: string;
+  petPhoto?: string | null;
   avatar: string;
   lastMessage: string;
   time: string;
@@ -89,6 +96,7 @@ function toConversationView(
     id: match.id,
     name: match.otherUser.firstName,
     pet: match.otherPet?.name,
+    petPhoto: match.otherPet?.photoUrl,
     avatar: match.otherUser.avatarUrl || FALLBACK_IMAGE,
     lastMessage: match.lastMessage || t("messages.sayHelloPreview"),
     time: formatConversationTime(lastAt, locale, t),
@@ -672,6 +680,8 @@ function ComposePanel({ chatName, chatAvatar, onSend, onClose }: ComposePanelPro
 
 export default function Messages() {
   const t = useT();
+  const { data: me } = useGetMyProfile();
+  const { data: myPets } = useListMyPets();
   const dfLocale = useDateFnsLocale();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -878,10 +888,16 @@ export default function Messages() {
                 data-testid={`btn-chat-${chat.id}`}
               >
                 <div className="relative flex-shrink-0">
-                  <div className="w-14 h-14 rounded-full overflow-hidden">
-                    <img src={chat.avatar} alt={chat.name} className="w-full h-full object-cover" />
-                  </div>
-                  {chat.online && <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-card"></span>}
+                  <Duet
+                    ownerName={chat.name}
+                    ownerAvatarUrl={chat.avatar}
+                    petName={chat.pet}
+                    petPhotoUrl={chat.petPhoto}
+                    size="md"
+                    ringColor="var(--color-card)"
+                  />
+                  {/* Top-left: the pet now holds the bottom-right corner. */}
+                  {chat.online && <span className="absolute bottom-0 left-0 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-card"></span>}
                   {chat.unread && <span className="absolute top-0 right-0 w-4 h-4 bg-primary rounded-full border-2 border-card flex items-center justify-center"><span className="w-1.5 h-1.5 bg-primary-foreground rounded-full"></span></span>}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -919,12 +935,28 @@ export default function Messages() {
                     <Button variant="ghost" size="icon" className="md:hidden -ml-2" onClick={() => setShowChat(false)}>
                       <ArrowLeft className="w-5 h-5" />
                     </Button>
-                    <div className="w-10 h-10 rounded-full overflow-hidden">
-                      <img src={activeMatch.otherUser.avatarUrl || FALLBACK_IMAGE} alt={activeMatch.otherUser.firstName} className="w-full h-full object-cover" />
-                    </div>
+                    <Duet
+                      ownerName={activeMatch.otherUser.firstName}
+                      ownerAvatarUrl={activeMatch.otherUser.avatarUrl}
+                      petName={activeMatch.otherPet?.name}
+                      petPhotoUrl={activeMatch.otherPet?.photoUrl}
+                      size="sm"
+                      ringColor="var(--color-card)"
+                    />
                     <div>
                       <h3 className="font-medium text-foreground leading-tight">{activeMatch.otherUser.firstName}</h3>
-                      {activeMatch.otherPet && <p className="text-xs text-muted-foreground">{t("messages.withPet", { name: activeMatch.otherPet.name })}</p>}
+                      {activeMatch.otherPet && <p className="text-xs" style={{ color: "var(--bark)" }}>{t("messages.withPet", { name: activeMatch.otherPet.name })}</p>}
+                      <CompatLine
+                        score={calcCompatScore({
+                          myPetSpecies: myPets?.[0]?.species,
+                          myLifestyle: me?.lifestyleTags ?? [],
+                          myLookingFor: me?.lookingFor ?? [],
+                          theirPetSpecies: activeMatch.otherPet?.species,
+                          theirLifestyle: activeMatch.otherUser.lifestyleTags ?? [],
+                          theirLookingFor: activeMatch.otherUser.lookingFor ?? [],
+                          theirTraits: activeMatch.otherPet?.traits,
+                        }).total}
+                      />
                     </div>
                   </div>
                 </div>
@@ -969,7 +1001,48 @@ export default function Messages() {
                         {messagesLoading ? (
                           <p className="text-center text-sm text-muted-foreground py-8">{t("messages.loadingMessages")}</p>
                         ) : renderableMessages.length === 0 ? (
-                          <p className="text-center text-sm text-muted-foreground py-8">{t("messages.sayHelloTo", { name: activeMatch.otherUser.firstName })}</p>
+                          (() => {
+                            const opener = chatOpener({
+                              myLifestyle: me?.lifestyleTags ?? [],
+                              theirLifestyle: activeMatch.otherUser.lifestyleTags ?? [],
+                              myPetSpecies: myPets?.[0]?.species,
+                              theirPetSpecies: activeMatch.otherPet?.species,
+                              theirName: activeMatch.otherUser.firstName,
+                              theirPetName: activeMatch.otherPet?.name,
+                            });
+
+                            if (!opener) {
+                              return (
+                                <p className="text-center text-sm py-8" style={{ color: "var(--bark)" }}>
+                                  {t("messages.sayHelloTo", { name: activeMatch.otherUser.firstName })}
+                                </p>
+                              );
+                            }
+
+                            // The key-valued placeholders are translated before
+                            // substitution; passing one through raw would print
+                            // "lifestyle.nightOwl" at the reader.
+                            const vars = {
+                              ...opener.vars,
+                              ...Object.fromEntries(
+                                Object.entries(opener.keyVars).map(([name, key]) => [name, t(key)]),
+                              ),
+                            };
+
+                            return (
+                              <div className="mx-auto max-w-sm my-8 p-5" style={{
+                                background: "linear-gradient(140deg,#fdf3d9,#f3eee1)",
+                                borderRadius: "var(--radius-panel)",
+                              }} data-testid="chat-opener">
+                                <p className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: "var(--bark)" }}>
+                                  {t("chat.openerTitle")}
+                                </p>
+                                <p className="text-[15px] leading-relaxed" style={{ fontFamily: "var(--font-display)", color: "var(--deep)" }}>
+                                  {t(opener.key, vars)}
+                                </p>
+                              </div>
+                            );
+                          })()
                         ) : (
                           renderableMessages.map((entry) => {
                             if (entry.type === "divider") {
@@ -1008,11 +1081,29 @@ export default function Messages() {
                                     </div>
                                   )}
                                   <div className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                                    <div className={`p-3.5 shadow-sm text-[15px] ${isMe ? 'bg-primary text-primary-foreground rounded-2xl rounded-br-sm' : 'bg-card border border-border text-foreground rounded-2xl rounded-bl-sm'}`}>
+                                    <div
+                                      className="p-3.5 text-[15px]"
+                                      style={
+                                        isMe
+                                          ? {
+                                              background: "var(--forest)",
+                                              color: "#fff",
+                                              borderRadius: "var(--radius-bubble)",
+                                              borderBottomRightRadius: "var(--radius-bubble-tail)",
+                                            }
+                                          : {
+                                              background: "var(--cream)",
+                                              color: "var(--deep)",
+                                              border: "1px solid var(--line)",
+                                              borderRadius: "var(--radius-bubble)",
+                                              borderBottomLeftRadius: "var(--radius-bubble-tail)",
+                                            }
+                                      }
+                                    >
                                       <p className="leading-relaxed">{msg.text}</p>
                                     </div>
                                     <div className="flex items-center gap-2 mt-1.5 px-1">
-                                      <span className="text-[10px] text-muted-foreground font-medium">{format(new Date(msg.sentAt), "HH:mm", { locale: dfLocale })}</span>
+                                      <span className="text-[10px] font-medium" style={{ color: "var(--stone)" }}>{format(new Date(msg.sentAt), "HH:mm", { locale: dfLocale })}</span>
                                     </div>
                                   </div>
                                 </div>

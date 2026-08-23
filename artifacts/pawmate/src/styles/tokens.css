@@ -1,0 +1,130 @@
+/**
+ * The design tokens, and the only place a colour or a shadow is written down.
+ *
+ * Every value here comes from `docs/design-spec.md`. A component that needs a
+ * colour reaches for a token; one that hard-codes a hex is a bug, because the
+ * next change to the palette will miss it.
+ *
+ * These are plain hex rather than the HSL triples the shadcn variables use.
+ * The spec is written in hex, and a token you cannot grep for in the spec is a
+ * token somebody will get wrong.
+ */
+
+:root {
+  /* ── Colour ─────────────────────────────────────────────────────────────── */
+
+  --ivory: #faf7ef; /* the app's ground */
+  --cream: #f3eee1; /* surfaces: cards, panels, the tab bar, inputs */
+  --forest: #3f5233; /* buttons, active states, your own messages */
+  --deep: #2f3d26; /* headings and body text */
+  --bark: #6e5844; /* secondary text, captions */
+
+  /*
+   * Compatibility has three bands and the colour is the whole point: a member
+   * learns the colour long before they read the number, so these three are
+   * never used for anything that is not a band.
+   */
+  --sage: #7b9a6f; /* 78–89 */
+  --honey: #c08a2e; /* 65–77, and anything asking for attention */
+
+  /*
+   * The spec named #8a8778, which measures 3.12:1 on cream and fails the 4.5:1
+   * this palette holds itself to. `stone` is the one band colour with no
+   * character to lose — it means "off" — so it darkens rather than the text
+   * being recoloured around it. `sage` and `honey` keep their values; see §2.2
+   * and §2.4 of the spec for where their text went instead.
+   */
+  --stone: #6f6c60; /* below 65, and inactive — 4.54:1 on cream */
+
+  --line: rgba(47, 61, 38, 0.14); /* borders and dividers */
+
+  /*
+   * The compatibility pill on a discover card. Deliberately one green at every
+   * score, not a band colour — see §2.2, which records the choice and what it
+   * costs.
+   *
+   * Deeper than the #10b981 it started as. That one carried white text at
+   * 2.54:1, well under the 4.5 this palette holds itself to, so the label on
+   * every card was formally unreadable. Same hue, same saturation, enough
+   * darker to earn 4.52.
+   */
+  --match-pill: #0c875e;
+
+  /* ── Depth ──────────────────────────────────────────────────────────────── */
+
+  /* One shadow for the whole app. Two would already be a decision to defend. */
+  --shadow-app: 0 24px 50px -28px rgba(47, 61, 38, 0.55);
+
+  /* ── Radius ─────────────────────────────────────────────────────────────── */
+
+  --radius-card: 24px; /* the discover card */
+  --radius-panel: 18px; /* panels and tiles */
+  --radius-pill: 999px; /* inputs, pill buttons, chips */
+  --radius-bubble: 16px; /* chat bubbles … */
+  --radius-bubble-tail: 5px; /* … except the sender's own corner */
+
+  /* ── Type ───────────────────────────────────────────────────────────────── */
+
+  /*
+   * Literata for headings, Manrope for everything else. Both carry Cyrillic,
+   * which is the reason neither is Fraunces: it has no Cyrillic at all, so a
+   * Russian heading fell back to whatever the system had and the page changed
+   * character mid-sentence.
+   */
+  --font-display: "Literata", Georgia, serif;
+  --font-ui: "Manrope", system-ui, -apple-system, sans-serif;
+}
+
+/**
+ * The quality floor from §3 of the spec. These are global on purpose: focus
+ * and motion are properties of the whole app, not of any one screen.
+ */
+
+/*
+ * A keyboard user must be able to see where they are. `:focus-visible` rather
+ * than `:focus` so a mouse click does not draw a ring nobody asked for.
+ *
+ * `!important`, and no `:where()`, because this has to win. `:where()` carries
+ * zero specificity, and the component library sets `focus-visible:outline-none`
+ * on almost everything — with the polite version the ring silently lost its
+ * colour and fell back to `currentColor`. An accessibility floor that any
+ * utility class can switch off is not a floor.
+ *
+ * The spec asks for honey. On cream it measures 2.62:1, under the 3:1 WCAG
+ * wants of a focus indicator, so a dark halo carries the visibility while honey
+ * carries the brand. Remove the halo and the ring stops working for the people
+ * it exists for.
+ */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid var(--honey) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 5.5px rgba(47, 61, 38, 0.35) !important;
+  /* The ring is never worth clipping behind a neighbour. */
+  position: relative;
+  z-index: 1;
+}
+
+/*
+ * Motion is a preference, and for some people a medical one. This covers CSS;
+ * framer-motion is handled by `MotionConfig reducedMotion="user"` in App.tsx,
+ * because it animates in JavaScript and never reads this query.
+ *
+ * `!important` because the rule has to beat utility classes and inline styles,
+ * which is exactly where transitions are written in this codebase.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
