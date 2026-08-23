@@ -791,7 +791,6 @@ export const en = {
     worth: "Worth exploring",
     different: "Different worlds",
     basis: "Score based on pet type, lifestyle, and what you're both looking for",
-    arcCaption: "MATCH",
     line: "Match {{score}} · {{label}}",
   },
 
