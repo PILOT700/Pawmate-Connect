@@ -53,6 +53,8 @@ import {
   useBlockUser,
   useReportUser,
   useCreateLike,
+  useListSentLikes,
+  getListSentLikesQueryKey,
   type ReportReason,
   getGetMyProfileQueryKey,
   getGetUserProfileQueryKey,
@@ -65,6 +67,8 @@ import { useToast } from "@/hooks/use-toast";
 import { apiErrorMessage } from "@/lib/api-error";
 import { useT, useTn, type TranslationKey } from "@/lib/i18n";
 import { lifestyleTagKey } from "@/lib/lifestyle-tags";
+import { Duet } from "@/components/duet";
+import { profileCompletion } from "@/lib/profile-completion";
 
 const FALLBACK_IMAGE = "/profile1.png";
 
@@ -127,6 +131,12 @@ export default function Profile() {
     query: { queryKey: getListUserStoriesQueryKey(userId ?? ""), enabled: !!userId },
   });
   const markViewedMutation = useMarkStoryViewed();
+
+  // Only for your own profile: the bar and the tiles are about your progress,
+  // and showing them on someone else's page would be reporting on a stranger.
+  const { data: sentLikes } = useListSentLikes(undefined, {
+    query: { queryKey: getListSentLikesQueryKey(), enabled: isOwnProfile },
+  });
 
   const stories: Story[] = (storiesData ?? []).map((s) => ({
     id: s.id,
@@ -225,6 +235,23 @@ export default function Profile() {
   }
 
   const heroImage = profile.avatarUrl || FALLBACK_IMAGE;
+
+  const completion = profileCompletion({
+    avatarUrl: profile.avatarUrl,
+    age: profile.age,
+    city: profile.city,
+    bio: profile.bio,
+    lifestyleTags: profile.lifestyleTags,
+    lookingFor: profile.lookingFor,
+    petName: pet?.name,
+    petPhotoUrl: pet?.photoUrl,
+  });
+
+  const stats = [
+    { key: "profile.statLikes" as const, value: sentLikes?.items.length ?? 0 },
+    { key: "profile.statMutual" as const, value: sentLikes?.items.filter((l) => l.mutualMatch).length ?? 0 },
+    { key: "profile.statStories" as const, value: stories.length },
+  ];
   const compatInput: CompatibilityInput = {
     theirPetSpecies: pet?.species,
     theirLifestyle: profile.lifestyleTags,
@@ -272,16 +299,33 @@ export default function Profile() {
 
           {/* Name + actions */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-10 border-b border-border pb-8">
-            <div>
-              <h1 className="font-serif text-5xl font-semibold text-foreground mb-3">
-                {profile.firstName}{profile.age ? `, ${profile.age}` : ""}
-              </h1>
-              {profile.city && (
-                <div className="flex items-center text-muted-foreground gap-2">
-                  <MapPin className="w-5 h-5" />
-                  <span className="text-lg">{profile.city}</span>
-                </div>
-              )}
+            <div className="flex items-center gap-5">
+              <Duet
+                ownerName={profile.firstName}
+                ownerAvatarUrl={profile.avatarUrl}
+                petName={pet?.name}
+                petPhotoUrl={pet?.photoUrl}
+                size="lg"
+                ringColor="var(--color-card)"
+              />
+              <div>
+                {/* Signed by the pair (§2.5): the animal is not a detail on this
+                    page, it is half of who the profile is about. */}
+                <h1
+                  className="text-4xl md:text-5xl mb-2"
+                  style={{ fontFamily: "var(--font-display)", fontWeight: 500, color: "var(--deep)" }}
+                >
+                  {pet
+                    ? t("profile.pairTitle", { owner: profile.firstName, pet: pet.name })
+                    : `${profile.firstName}${profile.age ? `, ${profile.age}` : ""}`}
+                </h1>
+                {profile.city && (
+                  <div className="flex items-center gap-2" style={{ color: "var(--bark)" }}>
+                    <MapPin className="w-4 h-4" />
+                    <span>{profile.city}{profile.age ? ` · ${profile.age}` : ""}</span>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="flex gap-4 w-full md:w-auto">
@@ -336,6 +380,62 @@ export default function Profile() {
               )}
             </div>
           </div>
+
+          {isOwnProfile && (
+            <div className="mb-10 space-y-5" data-testid="profile-progress">
+              <div>
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="text-sm" style={{ color: "var(--bark)" }}>
+                    {t("profile.completion", { percent: completion.percent })}
+                  </span>
+                  <span
+                    className="text-2xl"
+                    style={{ fontFamily: "var(--font-display)", fontWeight: 500, color: "var(--deep)" }}
+                  >
+                    {completion.percent}%
+                  </span>
+                </div>
+
+                {/* 7px and olive → sage, per §2.5. `olive` is not a token; the
+                    palette's own olive is `forest`. */}
+                <div style={{ height: 7, borderRadius: "var(--radius-pill)", background: "var(--line)", overflow: "hidden" }}>
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${completion.percent}%` }}
+                    transition={{ duration: 0.7, ease: "easeOut" }}
+                    style={{ height: "100%", background: "linear-gradient(90deg, var(--forest), var(--sage))" }}
+                  />
+                </div>
+
+                {/* One next action, not a list of what is missing. */}
+                <p className="text-sm mt-2.5" style={{ color: "var(--bark)" }}>
+                  {completion.next
+                    ? t(completion.next)
+                    : t("profile.allDone")}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                {stats.map((stat) => (
+                  <div
+                    key={stat.key}
+                    className="px-4 py-3 text-center bg-cream border border-line"
+                    style={{ borderRadius: "var(--radius-panel)" }}
+                  >
+                    <p
+                      className="text-2xl leading-none"
+                      style={{ fontFamily: "var(--font-display)", fontWeight: 500, color: "var(--deep)" }}
+                    >
+                      {stat.value}
+                    </p>
+                    <p className="text-[11px] mt-1.5" style={{ color: "var(--bark)" }}>
+                      {t(stat.key)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="grid md:grid-cols-5 gap-12">
             {/* Left: bio + lifestyle */}
