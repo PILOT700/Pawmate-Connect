@@ -632,6 +632,13 @@ export const en = {
     noPet: "{{owner}}, no pet added yet",
   },
 
+  chat: {
+    openerTitle: "WHERE TO START",
+    openerLifestyle: "You both put down “{{trait}}”. Ask how that actually goes.",
+    openerSpecies: "You each have a {{species}} at home. Ask how theirs takes to visitors.",
+    openerPet: "{{pet}} is a good place to start — ask where the name came from.",
+  },
+
   species: {
     dog: "Dog",
     cat: "Cat",
