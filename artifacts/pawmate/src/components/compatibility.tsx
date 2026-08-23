@@ -1,3 +1,4 @@
+import { Heart } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { compatBand } from "@/lib/compat-band";
 
@@ -127,5 +128,28 @@ export function CompatLine({ score, className = "" }: { score: number; className
     >
       {t("compat.line", { score, label: t(band.labelKey) })}
     </p>
+  );
+}
+
+/**
+ * The card form: a pill in the corner of a photograph.
+ *
+ * One green whatever the score, which is the exception to §2.2 rather than an
+ * oversight — the colour here is the app's own green, not the band's, so it
+ * says "this is a match score" and leaves the number to say how good. Chosen
+ * over the arc deliberately; the trade is written down in the spec.
+ */
+export function CompatPill({ score, className = "" }: { score: number; className?: string }) {
+  const t = useT();
+
+  return (
+    <div
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-white ${className}`}
+      style={{ background: "var(--match-pill)", borderRadius: "var(--radius-pill)", boxShadow: "var(--shadow-app)" }}
+      data-testid="compat-pill"
+    >
+      <Heart className="w-3 h-3 fill-white" aria-hidden="true" />
+      {t("discover.match", { percent: score })}
+    </div>
   );
 }

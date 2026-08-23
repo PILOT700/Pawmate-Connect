@@ -38,6 +38,13 @@
 
   --line: rgba(47, 61, 38, 0.14); /* borders and dividers */
 
+  /*
+   * The compatibility pill on a discover card. Deliberately one green at every
+   * score, not a band colour — see §2.2, which records the choice and what it
+   * costs. A token rather than a literal so §1 still holds.
+   */
+  --match-pill: #10b981;
+
   /* ── Depth ──────────────────────────────────────────────────────────────── */
 
   /* One shadow for the whole app. Two would already be a decision to defend. */

@@ -6,7 +6,7 @@ import { Heart, MapPin, X, Bookmark, Sparkles, MessageCircle, RefreshCw, Chevron
 import { useEffect, useRef, useState } from "react";
 import { MatchCelebrationModal } from "@/components/match-celebration-modal";
 import { calcCompatScore } from "@/components/compatibility-score";
-import { CompatArc } from "@/components/compatibility";
+import { CompatPill } from "@/components/compatibility";
 import {
   useListDiscoverProfiles,
   useListMyPets,
@@ -154,9 +154,7 @@ function DailySparkCard({
                     </div>
                   )}
 
-                  {/* The same arc as the feed cards: one score, one shape, whatever
-                      corner of the screen it appears in. */}
-                  <CompatArc score={spark.compatScore} className="absolute top-4 right-4" />
+                  <CompatPill score={spark.compatScore} className="absolute top-4 right-4" />
                 </div>
               </Link>
 
@@ -624,7 +622,7 @@ export default function Discover() {
                             style={{ background: "linear-gradient(to top, rgba(28,34,20,.86) 6%, rgba(28,34,20,.15) 46%, transparent 66%)" }}
                           />
 
-                          <CompatArc score={compat} className="absolute top-4 right-4" />
+                          <CompatPill score={compat} className="absolute top-4 right-4" />
 
                           <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
                             {/* The pet chip moved down here: the arc holds the top-right
