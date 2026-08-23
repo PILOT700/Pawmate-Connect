@@ -1,3 +1,4 @@
+import { MotionConfig } from "framer-motion";
 import { Suspense, lazy } from "react";
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -115,6 +116,13 @@ function App() {
   return (
     // Outside every provider, so a crash inside one of them is still caught.
     <ErrorBoundary>
+      {/*
+        CSS can stop a CSS animation, but most of the movement in this app is
+        framer-motion, which runs in JavaScript and would ignore the media
+        query. `reducedMotion="user"` makes every `motion` element honour the
+        system setting, so the rule in tokens.css and this agree.
+      */}
+      <MotionConfig reducedMotion="user">
       <I18nProvider>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
@@ -127,6 +135,7 @@ function App() {
           </AuthProvider>
         </QueryClientProvider>
       </I18nProvider>
+      </MotionConfig>
     </ErrorBoundary>
   );
 }

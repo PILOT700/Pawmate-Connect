@@ -54,3 +54,57 @@
   --font-display: "Literata", Georgia, serif;
   --font-ui: "Manrope", system-ui, -apple-system, sans-serif;
 }
+
+/**
+ * The quality floor from §3 of the spec. These are global on purpose: focus
+ * and motion are properties of the whole app, not of any one screen.
+ */
+
+/*
+ * A keyboard user must be able to see where they are. `:focus-visible` rather
+ * than `:focus` so a mouse click does not draw a ring nobody asked for.
+ *
+ * `!important`, and no `:where()`, because this has to win. `:where()` carries
+ * zero specificity, and the component library sets `focus-visible:outline-none`
+ * on almost everything — with the polite version the ring silently lost its
+ * colour and fell back to `currentColor`. An accessibility floor that any
+ * utility class can switch off is not a floor.
+ *
+ * The spec asks for honey. On cream it measures 2.62:1, under the 3:1 WCAG
+ * wants of a focus indicator, so a dark halo carries the visibility while honey
+ * carries the brand. Remove the halo and the ring stops working for the people
+ * it exists for.
+ */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid var(--honey) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 5.5px rgba(47, 61, 38, 0.35) !important;
+  /* The ring is never worth clipping behind a neighbour. */
+  position: relative;
+  z-index: 1;
+}
+
+/*
+ * Motion is a preference, and for some people a medical one. This covers CSS;
+ * framer-motion is handled by `MotionConfig reducedMotion="user"` in App.tsx,
+ * because it animates in JavaScript and never reads this query.
+ *
+ * `!important` because the rule has to beat utility classes and inline styles,
+ * which is exactly where transitions are written in this codebase.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
