@@ -10,15 +10,21 @@
  *
  *  Change a path below and the page follows. The files in place now:
  *
- *    hero-1200/2000/3200.jpg      cut from an 8K original with `sips -Z`
- *    member-1..4-400/800.jpg      the four illustrative members
- *    voice-1..3.jpg               112px — they are drawn at 28
+ *    hero-1200/2000/3200.webp     the landing photograph
+ *    member-1..4-400/800.webp     the four illustrative members
+ *    voice-1..3.webp              112px — they are drawn at 28
  *
  *  Sized to what the page actually draws, measured rather than guessed. The
  *  originals were 896×1280 and 1024×1024 PNGs weighing 1.3–1.6 MB each: the
- *  testimonial avatars alone shipped 4 MB to fill three 28px circles. The
- *  `.png` masters are gone; regenerate from a new original with
- *  `sips -Z <width> -s format jpeg -s formatOptions 82`.
+ *  testimonial avatars alone shipped 4 MB to fill three 28px circles.
+ *
+ *  WebP with no JPEG beside it. Every browser that can run this app reads it —
+ *  Safari has since 14 — and a second copy of every picture to serve a browser
+ *  nobody has costs more than it saves.
+ *
+ *  The masters are not in the repository. When a photograph changes, run
+ *  `node scripts/build-landing-images.mjs <masters-dir>` and commit what it
+ *  writes; the widths and quality live in that script.
  *
  *  These paths once named files that were never committed — profile_1..4.jpg,
  *  PawMate_community_summer.jpg and match.png — so six pictures on the landing
@@ -58,11 +64,11 @@ const DIR = "/landing";
 
 export const heroImage: LandingImage = {
   // The 1200 is the fallback for anything that ignores srcSet.
-  src: `${DIR}/hero-1200.jpg`,
+  src: `${DIR}/hero-1200.webp`,
   srcSet: [
-    `${DIR}/hero-1200.jpg 1200w`,
-    `${DIR}/hero-2000.jpg 2000w`,
-    `${DIR}/hero-3200.jpg 3200w`,
+    `${DIR}/hero-1200.webp 1200w`,
+    `${DIR}/hero-2000.webp 2000w`,
+    `${DIR}/hero-3200.webp 3200w`,
   ].join(", "),
   // Beside the text on a wide screen, full width once the two stack.
   sizes: "(min-width: 1024px) 58vw, 100vw",
@@ -77,8 +83,8 @@ export const heroImage: LandingImage = {
  */
 function member(n: number): Pick<LandingImage, "src" | "srcSet" | "sizes"> {
   return {
-    src: `${DIR}/member-${n}-400.jpg`,
-    srcSet: `${DIR}/member-${n}-400.jpg 400w, ${DIR}/member-${n}-800.jpg 800w`,
+    src: `${DIR}/member-${n}-400.webp`,
+    srcSet: `${DIR}/member-${n}-400.webp 400w, ${DIR}/member-${n}-800.webp 800w`,
     sizes: "(min-width: 1024px) 25vw, 50vw",
   };
 }
@@ -122,19 +128,19 @@ export const voices: LandingVoice[] = [
   {
     quote: "landing.voice1",
     who: "landing.voice1Who",
-    src: `${DIR}/voice-1.jpg`,
+    src: `${DIR}/voice-1.webp`,
     alt: "",
   },
   {
     quote: "landing.voice2",
     who: "landing.voice2Who",
-    src: `${DIR}/voice-2.jpg`,
+    src: `${DIR}/voice-2.webp`,
     alt: "",
   },
   {
     quote: "landing.voice3",
     who: "landing.voice3Who",
-    src: `${DIR}/voice-3.jpg`,
+    src: `${DIR}/voice-3.webp`,
     alt: "",
   },
 ];
