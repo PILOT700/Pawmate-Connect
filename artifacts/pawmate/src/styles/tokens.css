@@ -26,7 +26,15 @@
    */
   --sage: #7b9a6f; /* 78–89 */
   --honey: #c08a2e; /* 65–77, and anything asking for attention */
-  --stone: #8a8778; /* below 65, and inactive */
+
+  /*
+   * The spec named #8a8778, which measures 3.12:1 on cream and fails the 4.5:1
+   * this palette holds itself to. `stone` is the one band colour with no
+   * character to lose — it means "off" — so it darkens rather than the text
+   * being recoloured around it. `sage` and `honey` keep their values; see §2.2
+   * and §2.4 of the spec for where their text went instead.
+   */
+  --stone: #6f6c60; /* below 65, and inactive — 4.54:1 on cream */
 
   --line: rgba(47, 61, 38, 0.14); /* borders and dividers */
 
