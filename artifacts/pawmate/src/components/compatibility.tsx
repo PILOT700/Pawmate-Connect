@@ -1,5 +1,5 @@
-import { Heart } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { PawMark } from "@/components/paw-mark";
 import { compatBand } from "@/lib/compat-band";
 
 /**
@@ -73,7 +73,7 @@ export function CompatPill({ score, className = "" }: { score: number; className
       style={{ background: "var(--match-pill)", borderRadius: "var(--radius-pill)", boxShadow: "var(--shadow-app)" }}
       data-testid="compat-pill"
     >
-      <Heart className="w-3 h-3 fill-white" aria-hidden="true" />
+      <PawMark size={12} />
       {t("discover.match", { percent: score })}
     </div>
   );

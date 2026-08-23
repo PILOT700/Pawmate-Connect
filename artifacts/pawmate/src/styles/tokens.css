@@ -41,9 +41,14 @@
   /*
    * The compatibility pill on a discover card. Deliberately one green at every
    * score, not a band colour — see §2.2, which records the choice and what it
-   * costs. A token rather than a literal so §1 still holds.
+   * costs.
+   *
+   * Deeper than the #10b981 it started as. That one carried white text at
+   * 2.54:1, well under the 4.5 this palette holds itself to, so the label on
+   * every card was formally unreadable. Same hue, same saturation, enough
+   * darker to earn 4.52.
    */
-  --match-pill: #10b981;
+  --match-pill: #0c875e;
 
   /* ── Depth ──────────────────────────────────────────────────────────────── */
 
