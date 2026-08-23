@@ -627,6 +627,11 @@ export const en = {
     nameJames: "James",
   },
 
+  duet: {
+    pair: "{{owner}} and {{pet}}",
+    noPet: "{{owner}}, no pet added yet",
+  },
+
   species: {
     dog: "Dog",
     cat: "Cat",

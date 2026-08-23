@@ -26,6 +26,7 @@ import { apiErrorMessage } from "@/lib/api-error";
 import { useT, useFormatters, useDateFnsLocale, type TranslationKey } from "@/lib/i18n";
 import type { Locale as DateFnsLocale } from "date-fns";
 import { PLAYDATE_PLACES, playdatePlaceKey } from "@/lib/playdate-places";
+import { Duet } from "@/components/duet";
 
 /** Icon and colour per place — the drawing, kept beside the screen that draws. */
 const PLACE_STYLE: Record<string, { icon: typeof TreePine; color: string }> = {
@@ -72,6 +73,7 @@ interface ConversationView {
   id: string;
   name: string;
   pet?: string;
+  petPhoto?: string | null;
   avatar: string;
   lastMessage: string;
   time: string;
@@ -89,6 +91,7 @@ function toConversationView(
     id: match.id,
     name: match.otherUser.firstName,
     pet: match.otherPet?.name,
+    petPhoto: match.otherPet?.photoUrl,
     avatar: match.otherUser.avatarUrl || FALLBACK_IMAGE,
     lastMessage: match.lastMessage || t("messages.sayHelloPreview"),
     time: formatConversationTime(lastAt, locale, t),
@@ -878,10 +881,16 @@ export default function Messages() {
                 data-testid={`btn-chat-${chat.id}`}
               >
                 <div className="relative flex-shrink-0">
-                  <div className="w-14 h-14 rounded-full overflow-hidden">
-                    <img src={chat.avatar} alt={chat.name} className="w-full h-full object-cover" />
-                  </div>
-                  {chat.online && <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-card"></span>}
+                  <Duet
+                    ownerName={chat.name}
+                    ownerAvatarUrl={chat.avatar}
+                    petName={chat.pet}
+                    petPhotoUrl={chat.petPhoto}
+                    size="md"
+                    ringColor="var(--color-card)"
+                  />
+                  {/* Top-left: the pet now holds the bottom-right corner. */}
+                  {chat.online && <span className="absolute bottom-0 left-0 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-card"></span>}
                   {chat.unread && <span className="absolute top-0 right-0 w-4 h-4 bg-primary rounded-full border-2 border-card flex items-center justify-center"><span className="w-1.5 h-1.5 bg-primary-foreground rounded-full"></span></span>}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -919,9 +928,14 @@ export default function Messages() {
                     <Button variant="ghost" size="icon" className="md:hidden -ml-2" onClick={() => setShowChat(false)}>
                       <ArrowLeft className="w-5 h-5" />
                     </Button>
-                    <div className="w-10 h-10 rounded-full overflow-hidden">
-                      <img src={activeMatch.otherUser.avatarUrl || FALLBACK_IMAGE} alt={activeMatch.otherUser.firstName} className="w-full h-full object-cover" />
-                    </div>
+                    <Duet
+                      ownerName={activeMatch.otherUser.firstName}
+                      ownerAvatarUrl={activeMatch.otherUser.avatarUrl}
+                      petName={activeMatch.otherPet?.name}
+                      petPhotoUrl={activeMatch.otherPet?.photoUrl}
+                      size="sm"
+                      ringColor="var(--color-card)"
+                    />
                     <div>
                       <h3 className="font-medium text-foreground leading-tight">{activeMatch.otherUser.firstName}</h3>
                       {activeMatch.otherPet && <p className="text-xs text-muted-foreground">{t("messages.withPet", { name: activeMatch.otherPet.name })}</p>}

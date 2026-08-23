@@ -627,6 +627,11 @@ export const ru: Dictionary = {
     nameJames: "Джеймс",
   },
 
+  duet: {
+    pair: "{{owner}} и {{pet}}",
+    noPet: "{{owner}}, питомец пока не добавлен",
+  },
+
   species: {
     dog: "Собака",
     cat: "Кошка",
