@@ -15,7 +15,7 @@ import {
   Apple,
   Play,
 } from "lucide-react";
-import { heroImage, communityImage, matchImage, members, voices } from "@/lib/landing-images";
+import { heroImage, members, voices } from "@/lib/landing-images";
 import type { TranslationKey } from "@/lib/i18n";
 import { useT } from "@/lib/i18n";
 
@@ -198,8 +198,11 @@ export default function Home() {
               <div className="w-[13rem] rounded-[2.25rem] bg-card border-[7px] border-[#1b1b1b] shadow-lg overflow-hidden mb-8">
                 <div className="pt-6 pb-7 px-5">
                   <p className="font-serif text-[0.95rem] text-forest mb-4">PawMate</p>
-                  <div className="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 bg-sand">
-                    <img src={matchImage.src} alt={altText(matchImage.alt)} className="w-full h-full object-cover" loading="lazy" />
+                  {/* A paw, not a face: there is no photograph of the person this
+                      card invents, and borrowing another member's was worse than
+                      drawing something honest. */}
+                  <div className="w-28 h-28 rounded-full mx-auto mb-4 bg-sand flex items-center justify-center">
+                    <PawPrint className="w-10 h-10 text-forest/40" strokeWidth={1.25} />
                   </div>
                   <p className="font-serif text-[1.3rem] font-semibold text-forest">{t("home.itsAMatch")}</p>
                   <p className="text-[0.7rem] text-foreground/60 mt-1.5 leading-snug">
@@ -230,16 +233,10 @@ export default function Home() {
 
       {/* ══════════════════════ Real stories ══════════════════════ */}
       <section id="stories" className="bg-sand/40 border-y border-card-border">
-        <div className="grid lg:grid-cols-[27rem_1fr] items-stretch">
-          <div className="h-72 lg:h-auto lg:min-h-[27rem] bg-sand">
-            <img
-              src={communityImage.src}
-              alt={altText(communityImage.alt)}
-              className="w-full h-full object-cover"
-              loading="lazy"
-            />
-          </div>
-
+        {/* One column since the photograph left: what stood here was a byte-for-byte
+            copy of Sophie's picture from the section above, and the same dog twice
+            on one page read as a mistake rather than as a community. */}
+        <div>
           <div className="px-4 md:px-8 lg:px-14 py-14 lg:py-16">
             <div className="flex items-start justify-between gap-6 mb-9">
               <div>
