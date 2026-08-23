@@ -10,6 +10,7 @@ import {
   type Species,
 } from "@workspace/api-client-react";
 import { useT } from "@/lib/i18n";
+import { compatBand } from "@/lib/compat-band";
 
 export interface CompatibilityInput {
   theirPetSpecies?: Species;
@@ -69,11 +70,14 @@ export function calcCompatScore(opts: {
   return { total: Math.min(total, 99), petScore, lifestyleScore, intentScore };
 }
 
+/**
+ * The wording and the surface. The colour itself comes from `compatBand`, so
+ * this panel cannot drift away from the arc and the badge — which is the one
+ * thing §2.2 asks for.
+ */
 function label(score: number) {
-  if (score >= 90) return { key: "compat.perfect" as const, color: "text-emerald-600", bg: "bg-emerald-50 border-emerald-200" };
-  if (score >= 78) return { key: "compat.great" as const, color: "text-primary", bg: "bg-primary/10 border-primary/25" };
-  if (score >= 65) return { key: "compat.worth" as const, color: "text-amber-700", bg: "bg-amber-50 border-amber-200" };
-  return { key: "compat.different" as const, color: "text-muted-foreground", bg: "bg-secondary border-border" };
+  const band = compatBand(score);
+  return { key: band.labelKey, color: band.color, bg: "bg-cream border-line" };
 }
 
 function Arc({ score, size = 120 }: { score: number; size?: number }) {
@@ -112,16 +116,16 @@ function Arc({ score, size = 120 }: { score: number; size?: number }) {
     return () => { clearTimeout(t); cancelAnimationFrame(frame); };
   }, [score]);
 
-  const strokeColor = score >= 90 ? "#4ade80" : score >= 78 ? "#8fad80" : score >= 65 ? "#d97706" : "#94a3b8";
+  const strokeColor = compatBand(score).color;
 
   return (
     <svg width={size} height={size} className="drop-shadow-sm">
-      <path d={describeArc(100)} fill="none" stroke="#e8e2d9" strokeWidth={size * 0.072} strokeLinecap="round" />
+      <path d={describeArc(100)} fill="none" stroke="var(--line)" strokeWidth={size * 0.072} strokeLinecap="round" />
       <path d={describeArc(animated)} fill="none" stroke={strokeColor} strokeWidth={size * 0.072} strokeLinecap="round" />
-      <text x={cx} y={cy - 4} textAnchor="middle" fontSize={size * 0.22} fontWeight="700" fill={strokeColor} fontFamily="serif">
+      <text x={cx} y={cy - 4} textAnchor="middle" fontSize={size * 0.22} fontWeight="500" fill="var(--deep)" fontFamily="var(--font-display)">
         {animated}
       </text>
-      <text x={cx} y={cy + size * 0.14} textAnchor="middle" fontSize={size * 0.1} fill="#94a3b8" fontFamily="sans-serif">
+      <text x={cx} y={cy + size * 0.14} textAnchor="middle" fontSize={size * 0.1} fill="var(--bark)" fontFamily="var(--font-ui)">
         / 100
       </text>
     </svg>
@@ -174,7 +178,7 @@ export function CompatibilityScore({ input }: { input: CompatibilityInput }) {
       {/* Arc + label */}
       <div className="flex flex-col items-center mb-6">
         <Arc score={total} size={130} />
-        <span className={`mt-2 text-sm font-semibold ${badge.color}`}>{t(badge.key)}</span>
+        <span className="mt-2 text-sm font-semibold" style={{ color: "var(--deep)" }}>{t(badge.key)}</span>
       </div>
 
       {/* Breakdown bars */}

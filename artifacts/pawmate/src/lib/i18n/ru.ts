@@ -795,6 +795,8 @@ export const ru: Dictionary = {
     worth: "Стоит присмотреться",
     different: "Разные миры",
     basis: "Считается по виду питомца, образу жизни и тому, что вы оба ищете",
+    arcCaption: "СОВПАДЕНИЕ",
+    line: "Совпадение {{score}} · {{label}}",
   },
 
   notifications: {
