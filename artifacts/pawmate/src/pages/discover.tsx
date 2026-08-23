@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { MatchCelebrationModal } from "@/components/match-celebration-modal";
 import { calcCompatScore } from "@/components/compatibility-score";
 import { CompatPill } from "@/components/compatibility";
+import { lifestyleTagKey } from "@/lib/lifestyle-tags";
 import {
   useListDiscoverProfiles,
   useListMyPets,
@@ -189,14 +190,25 @@ function DailySparkCard({
 
                 {/* Lifestyle chips */}
                 <div className="flex flex-wrap gap-1.5">
-                  {spark.lifestyle.map(tag => (
-                    <span
-                      key={tag}
-                      className="text-xs bg-background border border-border rounded-full px-3 py-1 text-muted-foreground"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+                  {spark.lifestyle.map(tag => {
+                    // Stored English; a tag this build knows gets said in the
+                    // reader's language, one it does not is shown as written.
+                    const key = lifestyleTagKey(tag);
+                    return (
+                      <span
+                        key={tag}
+                        className="text-xs px-3 py-1"
+                        style={{
+                          background: "var(--ivory)",
+                          border: "1px solid var(--line)",
+                          borderRadius: "var(--radius-pill)",
+                          color: "var(--bark)",
+                        }}
+                      >
+                        {key ? t(key) : tag}
+                      </span>
+                    );
+                  })}
                 </div>
 
                 {/* Actions */}
