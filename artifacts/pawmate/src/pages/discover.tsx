@@ -6,6 +6,7 @@ import { Heart, MapPin, X, Bookmark, Sparkles, MessageCircle, RefreshCw, Chevron
 import { useEffect, useRef, useState } from "react";
 import { MatchCelebrationModal } from "@/components/match-celebration-modal";
 import { calcCompatScore } from "@/components/compatibility-score";
+import { CompatArc } from "@/components/compatibility";
 import {
   useListDiscoverProfiles,
   useListMyPets,
@@ -43,7 +44,8 @@ interface SparkView {
   lifestyle: string[];
   lookingForLabel: string;
   pet?: { name: string; breed: string | null; image: string };
-  prompt: string;
+  /** A dictionary key, not a sentence — it has to go through `t` to be read. */
+  prompt: TranslationKey;
   compatScore: number;
 }
 
@@ -97,7 +99,10 @@ function DailySparkCard({
           </div>
 
           {/* Card */}
-          <div className="relative rounded-[2rem] overflow-hidden border border-amber-200/60 shadow-lg bg-card">
+          <div
+            className="relative overflow-hidden border border-line bg-cream"
+            style={{ borderRadius: "var(--radius-card)", boxShadow: "var(--shadow-app)" }}
+          >
             {/* Warm ambient gradient overlay on the whole card */}
             <div className="absolute inset-0 bg-gradient-to-br from-amber-50/60 via-transparent to-rose-50/40 pointer-events-none z-0" />
 
@@ -114,7 +119,16 @@ function DailySparkCard({
                     alt={spark.name}
                     className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/0 to-transparent md:bg-gradient-to-r md:from-transparent md:to-card/80" />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0"
+                    style={{ background: "radial-gradient(60% 32% at 50% 12%, rgba(255,244,214,.75), transparent 70%)" }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0"
+                    style={{ background: "linear-gradient(to top, rgba(28,34,20,.86) 6%, rgba(28,34,20,.15) 46%, transparent 66%)" }}
+                  />
 
                   {/* Name overlay on mobile */}
                   <div className="md:hidden absolute bottom-0 left-0 right-0 p-5 text-white">
@@ -128,7 +142,10 @@ function DailySparkCard({
 
                   {/* Pet badge */}
                   {spark.pet && (
-                    <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md rounded-2xl px-3 py-1.5 flex items-center gap-2 shadow-md">
+                    <div
+                      className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1.5 flex items-center gap-2"
+                      style={{ borderRadius: "var(--radius-pill)" }}
+                    >
                       <img src={spark.pet.image} alt={spark.pet.name} className="w-6 h-6 rounded-full object-cover border border-border/30" />
                       <div>
                         <p className="text-[11px] font-semibold text-foreground leading-none">{spark.pet.name}</p>
@@ -137,11 +154,9 @@ function DailySparkCard({
                     </div>
                   )}
 
-                  {/* Compat badge */}
-                  <div className="absolute top-4 right-4 bg-emerald-500 text-white rounded-full px-2.5 py-1 text-[11px] font-bold shadow-md flex items-center gap-1">
-                    <Heart className="w-3 h-3 fill-white" />
-                    {t("discover.match", { percent: spark.compatScore })}
-                  </div>
+                  {/* The same arc as the feed cards: one score, one shape, whatever
+                      corner of the screen it appears in. */}
+                  <CompatArc score={spark.compatScore} className="absolute top-4 right-4" />
                 </div>
               </Link>
 
@@ -170,7 +185,7 @@ function DailySparkCard({
                     <Sparkles className="w-3 h-3" /> {t("discover.iceBreaker")}
                   </p>
                   <p className="text-sm font-medium text-foreground leading-snug">
-                    "{spark.prompt}"
+                    "{t(spark.prompt)}"
                   </p>
                 </div>
 
@@ -569,6 +584,15 @@ export default function Discover() {
                   {gridProfiles.map((profile, idx) => {
                     const isLiked = likedIds.has(profile.id);
                     const pet = profile.pets[0];
+                    const compat = calcCompatScore({
+                      myPetSpecies: myPets?.[0]?.species,
+                      myLifestyle: user?.lifestyleTags ?? [],
+                      myLookingFor: user?.lookingFor ?? [],
+                      theirPetSpecies: pet?.species,
+                      theirLifestyle: profile.lifestyleTags,
+                      theirLookingFor: profile.lookingFor,
+                      theirTraits: pet?.traits,
+                    }).total;
                     return (
                       <motion.div
                         key={profile.id}
@@ -577,7 +601,8 @@ export default function Discover() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.88, transition: { duration: 0.25 } }}
                         transition={{ duration: 0.4, delay: idx * 0.05 }}
-                        className="group relative bg-card rounded-[2rem] border border-card-border overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col"
+                        className="group relative bg-cream border border-line overflow-hidden flex flex-col transition-shadow duration-300"
+                        style={{ borderRadius: "var(--radius-card)", boxShadow: "var(--shadow-app)" }}
                       >
                         <Link href={`/profile/${profile.id}`} className="block relative aspect-[4/5] overflow-hidden" data-testid={`link-profile-${profile.id}`}>
                           <img
@@ -585,10 +610,50 @@ export default function Discover() {
                             alt={profile.firstName}
                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-transparent" />
+                          {/* Golden hour (§2.3): the warm light sits on the photograph,
+                              the veil sits on the light. Together they carry the landing
+                              page into the app, so the two do not read as two products. */}
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-0"
+                            style={{ background: "radial-gradient(60% 32% at 50% 12%, rgba(255,244,214,.75), transparent 70%)" }}
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-0"
+                            style={{ background: "linear-gradient(to top, rgba(28,34,20,.86) 6%, rgba(28,34,20,.15) 46%, transparent 66%)" }}
+                          />
+
+                          <CompatArc score={compat} className="absolute top-4 right-4" />
 
                           <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                            <h3 className="font-serif text-3xl font-medium mb-1">{profile.firstName}{profile.age ? `, ${profile.age}` : ""}</h3>
+                            {/* The pet chip moved down here: the arc holds the top-right
+                                corner now, and a member and their animal belong to the
+                                same block rather than opposite corners. */}
+                            {pet && (
+                              <div
+                                className="inline-flex items-center gap-2 pl-1 pr-3 py-1 mb-3 bg-white/90 backdrop-blur-md"
+                                style={{ borderRadius: "var(--radius-pill)" }}
+                              >
+                                <img
+                                  src={pet.photoUrl || FALLBACK_PET_IMAGE}
+                                  alt=""
+                                  aria-hidden="true"
+                                  className="w-7 h-7 rounded-full object-cover"
+                                />
+                                <span className="text-xs font-semibold leading-tight" style={{ color: "var(--deep)" }}>
+                                  {pet.name}
+                                </span>
+                                {pet.breed && (
+                                  <span className="text-[10px] leading-tight" style={{ color: "var(--bark)" }}>
+                                    {pet.breed}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                            <h3 className="text-3xl mb-1" style={{ fontFamily: "var(--font-display)", fontWeight: 500 }}>
+                              {profile.firstName}{profile.age ? `, ${profile.age}` : ""}
+                            </h3>
                             {profile.city && (
                               <div className="flex items-center text-white/90 text-sm gap-1">
                                 <MapPin className="w-4 h-4" />
@@ -596,19 +661,6 @@ export default function Discover() {
                               </div>
                             )}
                           </div>
-
-                          {/* Pet Badge */}
-                          {pet && (
-                            <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md rounded-2xl p-2 pr-4 flex items-center gap-3 shadow-lg">
-                              <div className="w-10 h-10 rounded-full overflow-hidden border border-border/50">
-                                <img src={pet.photoUrl || FALLBACK_PET_IMAGE} alt={pet.name} className="w-full h-full object-cover" />
-                              </div>
-                              <div>
-                                <p className="text-xs font-semibold text-foreground leading-tight">{pet.name}</p>
-                                {pet.breed && <p className="text-[10px] text-muted-foreground leading-tight">{pet.breed}</p>}
-                              </div>
-                            </div>
-                          )}
                         </Link>
 
                         <div className="p-6 flex-grow flex flex-col justify-between">

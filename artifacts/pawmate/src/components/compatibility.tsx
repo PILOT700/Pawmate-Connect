@@ -27,13 +27,21 @@ export function CompatArc({ score, className = "" }: { score: number; className?
   const filled = Math.max(0, Math.min(score, 100)) / 100;
 
   return (
+    /*
+     * The outer box takes whatever positioning the caller wants — the discover
+     * card places it `absolute` in a corner. A `relative` here collides with
+     * that: Tailwind resolves the two by stylesheet order, not by the order
+     * they are written, so the arc landed in the wrong corner. The inner box is
+     * what the scrim positions against, and that one is always relative.
+     */
     <div
-      className={`relative ${className}`}
+      className={className}
       style={{ width: 78, height: 78 }}
       role="img"
       aria-label={t("compat.line", { score, label: t(band.labelKey) })}
       data-testid="compat-arc"
     >
+      <div className="relative w-full h-full">
       <div
         aria-hidden="true"
         className="absolute inset-0 rounded-full"
@@ -72,6 +80,7 @@ export function CompatArc({ score, className = "" }: { score: number; className?
           {t("compat.arcCaption")}
         </text>
       </svg>
+      </div>
     </div>
   );
 }
