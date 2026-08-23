@@ -12,15 +12,16 @@
  *
  *    hero-1200/2000/3200.jpg      cut from an 8K original with `sips -Z`
  *    member-1..4.png              the four illustrative members, 896×1280
- *    community.png                the community panel, 896×1280
  *    voice-1..3.png               200×200 is enough
  *
  *  These paths once named files that were never committed — profile_1..4.jpg,
  *  PawMate_community_summer.jpg and match.png — so six pictures on the landing
  *  page 404'd in production. The names below are the files that actually exist.
- *  Two of them are stand-ins rather than the intended art: `community.png` is
- *  byte-for-byte `member-3.png`, and the match card borrows Olivia's picture
- *  because no match.png was ever supplied.
+ *
+ *  Two slots that had no picture of their own now have none on the page either,
+ *  rather than a borrowed one: the community panel showed a copy of Sophie's
+ *  photograph, and the match card showed Olivia's. If real art arrives for
+ *  either, add the file and put its entry back.
  *
  *  Any format the browser reads works — .jpg and .webp too. If the extension
  *  changes, this file is the single place to say so.
@@ -60,18 +61,6 @@ export const heroImage: LandingImage = {
   // Beside the text on a wide screen, full width once the two stack.
   sizes: "(min-width: 1024px) 58vw, 100vw",
   alt: "landing.heroAlt",
-};
-
-export const communityImage: LandingImage = {
-  src: `${DIR}/community.png`,
-  alt: "landing.communityAlt",
-};
-
-// Borrowed from Olivia's card: the caption beside it says she is the match, and
-// there is no picture of her own. Swap this the moment a real one exists.
-export const matchImage: LandingImage = {
-  src: `${DIR}/member-1.png`,
-  alt: "",
 };
 
 export interface LandingMember extends LandingImage {
