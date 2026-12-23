@@ -1,21 +1,21 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { AlertCircle } from "lucide-react";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n";
 
 export default function NotFound() {
-  return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md mx-4">
-        <CardContent className="pt-6">
-          <div className="flex mb-4 gap-2">
-            <AlertCircle className="h-8 w-8 text-red-500" />
-            <h1 className="text-2xl font-bold text-gray-900">404 Page Not Found</h1>
-          </div>
+  const t = useT();
 
-          <p className="mt-4 text-sm text-gray-600">
-            Did you forget to add the page to the router?
-          </p>
-        </CardContent>
-      </Card>
+  return (
+    <div className="min-h-[calc(100vh-4.5rem)] bg-background flex items-center justify-center px-4 py-20">
+      <div className="max-w-lg text-center">
+        <h1 className="font-serif text-3xl md:text-4xl font-semibold text-forest mb-4">{t("notFound.title")}</h1>
+        <p className="text-foreground/70 leading-relaxed mb-9">{t("notFound.body")}</p>
+        <Link href="/">
+          <Button className="h-12 rounded-xl px-6 bg-forest text-forest-foreground hover:bg-forest/90 font-medium">
+            {t("pending.backToStart")}
+          </Button>
+        </Link>
+      </div>
     </div>
   );
 }

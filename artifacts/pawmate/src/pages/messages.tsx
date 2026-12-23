@@ -98,7 +98,10 @@ function toConversationView(
     pet: match.otherPet?.name,
     petPhoto: match.otherPet?.photoUrl,
     avatar: match.otherUser.avatarUrl || FALLBACK_IMAGE,
-    lastMessage: match.lastMessage || t("messages.sayHelloPreview"),
+    // A playdate proposal is a message with no text of its own.
+    lastMessage:
+      match.lastMessage ||
+      t(match.lastMessageAt ? "messages.playdatePreview" : "messages.sayHelloPreview"),
     time: formatConversationTime(lastAt, locale, t),
     unread: match.unreadCount > 0,
     online: match.otherUser.isOnline,

@@ -143,11 +143,15 @@ export const en = {
     askAgain: "Ask for a fresh link and try again.",
   },
 
+  notFound: {
+    title: "Page not found",
+    body: "There is nothing at this address. The link may be old or mistyped.",
+  },
   pending: {
     visitHelp: "Visit the Help Center",
     backToStart: "Back to the start",
     notWritten:
-      "It isn't written yet. Rather than show you a page of text that looks official and isn't, we'd rather say so — and publish the real thing when it's ready.",
+      "This page isn't written yet. Rather than show you a page of text that looks official and isn't, we'd rather say so — and publish the real thing when it's ready.",
     termsTitle: "Terms of Service",
     termsBlurb: "The terms set out what you can expect from PawMate and what we expect of you.",
     privacyTitle: "Privacy Policy",
@@ -558,6 +562,7 @@ export const en = {
     noMatches: "No matches yet",
     noMatchesBody: "Head to Discover to find someone to talk to.",
     browseProfiles: "Browse Profiles",
+    playdatePreview: "Playdate proposal 🐾",
     sayHelloPreview: "Say hello 👋",
     withPet: "with {{name}}",
     tabChat: "Chat",

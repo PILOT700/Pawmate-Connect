@@ -2,9 +2,9 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import {
-  Bell, Lock, Eye, Heart, MessageCircle, User, PawPrint,
-  ChevronRight, Moon, Globe, Trash2, LogOut, Shield, MapPin,
-  Smartphone, Mail, ToggleLeft, Ban, Download
+  Bell, Heart, MessageCircle, User, PawPrint,
+  ChevronRight, Globe, Trash2, LogOut,
+  ToggleLeft, Ban, Download
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -203,23 +203,13 @@ export default function Settings() {
     }
   };
 
-  type EditableSettings = Omit<UserSettings, "userId">;
+  // Only the switches the server honours are shown. The other columns stay in
+  // the table; a switch comes back here once something reads its value.
+  type EditableSettings = Pick<UserSettings, "notifyNewMatches" | "notifyMessages">;
 
   const DEFAULT_SETTINGS: EditableSettings = {
     notifyNewMatches: true,
     notifyMessages: true,
-    notifyProfileViews: false,
-    notifyWeeklyDigest: true,
-    notifyEmail: false,
-    notifyPush: true,
-    privacyShowDistance: true,
-    privacyShowLastActive: false,
-    privacyShowAge: true,
-    privacyIncognito: false,
-    privacyShareActivity: true,
-    darkMode: false,
-    locationServicesEnabled: true,
-    readReceiptsEnabled: true,
   };
 
   const [settings, setSettings] = useState<EditableSettings>(DEFAULT_SETTINGS);
@@ -307,103 +297,10 @@ export default function Settings() {
             onToggle={toggle("notifyMessages")}
             testId="setting-messages"
           />
-          <SettingRow
-            icon={<Eye className="w-4 h-4 text-muted-foreground" />}
-            iconBg="bg-secondary"
-            label={t("settings.profileViews")}
-            description={t("settings.profileViewsBody")}
-            toggle enabled={settings.notifyProfileViews}
-            onToggle={toggle("notifyProfileViews")}
-            testId="setting-profile-views"
-          />
-          <SettingRow
-            icon={<Mail className="w-4 h-4 text-blue-500" />}
-            iconBg="bg-blue-50"
-            label={t("settings.emailNotifs")}
-            description={t("settings.emailNotifsBody")}
-            toggle enabled={settings.notifyEmail}
-            onToggle={toggle("notifyEmail")}
-            testId="setting-email-notifs"
-          />
-          <SettingRow
-            icon={<Smartphone className="w-4 h-4 text-violet-500" />}
-            iconBg="bg-violet-50"
-            label={t("settings.pushNotifs")}
-            description={t("settings.pushNotifsBody")}
-            toggle enabled={settings.notifyPush}
-            onToggle={toggle("notifyPush")}
-            testId="setting-push-notifs"
-          />
-        </Section>
-
-        {/* Privacy */}
-        <Section title={t("settings.secPrivacy")}>
-          <SettingRow
-            icon={<MapPin className="w-4 h-4 text-primary" />}
-            iconBg="bg-primary/10"
-            label={t("settings.showDistance")}
-            description={t("settings.showDistanceBody")}
-            toggle enabled={settings.privacyShowDistance}
-            onToggle={toggle("privacyShowDistance")}
-            testId="setting-show-distance"
-          />
-          <SettingRow
-            icon={<Eye className="w-4 h-4 text-muted-foreground" />}
-            iconBg="bg-secondary"
-            label={t("settings.lastActive")}
-            description={t("settings.lastActiveBody")}
-            toggle enabled={settings.privacyShowLastActive}
-            onToggle={toggle("privacyShowLastActive")}
-            testId="setting-last-active"
-          />
-          <SettingRow
-            icon={<User className="w-4 h-4 text-foreground" />}
-            iconBg="bg-secondary"
-            label={t("settings.showAge")}
-            toggle enabled={settings.privacyShowAge}
-            onToggle={toggle("privacyShowAge")}
-            testId="setting-show-age"
-          />
-          <SettingRow
-            icon={<Shield className="w-4 h-4 text-amber-600" />}
-            iconBg="bg-amber-50"
-            label={t("settings.incognito")}
-            description={t("settings.incognitoBody")}
-            toggle enabled={settings.privacyIncognito}
-            onToggle={toggle("privacyIncognito")}
-            testId="setting-incognito"
-          />
-          <SettingRow
-            icon={<Lock className="w-4 h-4 text-muted-foreground" />}
-            iconBg="bg-secondary"
-            label={t("settings.readReceipts")}
-            description={t("settings.readReceiptsBody")}
-            toggle enabled={settings.readReceiptsEnabled}
-            onToggle={toggle("readReceiptsEnabled")}
-            testId="setting-read-receipts"
-          />
         </Section>
 
         {/* Preferences */}
         <Section title={t("settings.secPreferences")}>
-          <SettingRow
-            icon={<Moon className="w-4 h-4 text-indigo-400" />}
-            iconBg="bg-indigo-50"
-            label={t("settings.darkMode")}
-            description={t("settings.darkModeBody")}
-            toggle enabled={settings.darkMode}
-            onToggle={toggle("darkMode")}
-            testId="setting-dark-mode"
-          />
-          <SettingRow
-            icon={<MapPin className="w-4 h-4 text-primary" />}
-            iconBg="bg-primary/10"
-            label={t("settings.locationServices")}
-            description={t("settings.locationServicesBody")}
-            toggle enabled={settings.locationServicesEnabled}
-            onToggle={toggle("locationServicesEnabled")}
-            testId="setting-location"
-          />
           <SettingRow
             icon={<Globe className="w-4 h-4 text-muted-foreground" />}
             iconBg="bg-secondary"
